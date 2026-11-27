@@ -16,7 +16,7 @@ class GatewaySecurityConfigTest {
     private final GatewaySecurityConfig config = new GatewaySecurityConfig();
 
     @Test
-    void corsConfigurationSource_allowsAllOriginPatterns() {
+    void corsConfigurationSource_allowsOnlyConfiguredOrigins() {
         CorsConfigurationSource source = config.corsConfigurationSource();
         MockServerHttpRequest request = MockServerHttpRequest
                 .options("/api/users/register")
@@ -27,7 +27,10 @@ class GatewaySecurityConfigTest {
         CorsConfiguration corsConfig = source.getCorsConfiguration(exchange);
 
         assertNotNull(corsConfig);
-        assertTrue(corsConfig.getAllowedOriginPatterns().contains("*"));
+        assertTrue(corsConfig.getAllowedOrigins().contains("http://localhost:5173"));
+        assertTrue(corsConfig.getAllowedOrigins().contains("http://localhost:4200"));
+        assertNull(corsConfig.getAllowedOriginPatterns());
+        assertNull(corsConfig.checkOrigin("http://evil.example.com"));
     }
 
     @Test
