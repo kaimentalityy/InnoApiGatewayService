@@ -67,6 +67,11 @@ springdoc:
   api-docs:
     path: /v3/api-docs
 
+swagger:
+  keycloak:
+    auth-url: ${SWAGGER_KEYCLOAK_AUTH_URL:http://localhost:8088/realms/innowise-realm/protocol/openid-connect/auth}
+    token-url: ${SWAGGER_KEYCLOAK_TOKEN_URL:http://localhost:8088/realms/innowise-realm/protocol/openid-connect/token}
+
 
 management:
   endpoints:

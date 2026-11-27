@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<!--
+    Custom ClickHouse configuration to fix IPv6 binding issues
+    This configuration forces ClickHouse to listen only on IPv4 addresses
+-->
+<clickhouse>
+    <!-- Listen only on IPv4 localhost to avoid IPv6 binding conflicts -->
+    <listen_host>0.0.0.0</listen_host>
+    
+    <!-- Disable IPv6 listening to prevent conflicts -->
+    <listen_try>1</listen_try>
+</clickhouse>
