@@ -10,18 +10,6 @@ spring:
 
   cloud:
     gateway:
-      globalcors:
-        cors-configurations:
-          '[/**]':
-            allowedOrigins: "http://localhost:5173"
-            allowedMethods:
-              - GET
-              - POST
-              - PUT
-              - DELETE
-              - OPTIONS
-            allowedHeaders: "*"
-            allowCredentials: true
       routes:
         - id: user-service
           uri: ${USER_SERVICE_URI:http://user-service:8082}
@@ -32,6 +20,12 @@ spring:
           uri: ${ORDER_SERVICE_URI:http://order-service:8086}
           predicates:
             - Path=/api/orders/**,/api/items/**,/api/order-items/**
+
+        # payment-service has no REST controllers yet; this route is ready for when it does.
+        - id: payment-service
+          uri: ${PAYMENT_SERVICE_URI:http://payment-service:8087}
+          predicates:
+            - Path=/api/payments/**
 
         - id: user-service-swagger
           uri: ${USER_SERVICE_URI:http://user-service:8082}
@@ -55,10 +49,22 @@ springdoc:
         url: /user-service/v3/api-docs
       - name: Order Service
         url: /order-service/v3/api-docs
+    config-parameters:
+      usePkceWithAuthorizationCodeGrant: true
+      clientId: innowise-client
+      appName: Innowise Gateway
     oauth:
       clientId: innowise-client
+      appName: Innowise Gateway
+      use-pkce-with-authorization-code-grant: true
+    display-request-duration: true
   api-docs:
     path: /v3/api-docs
+
+swagger:
+  keycloak:
+    auth-url: ${SWAGGER_KEYCLOAK_AUTH_URL:http://localhost:8088/realms/innowise-realm/protocol/openid-connect/auth}
+    token-url: ${SWAGGER_KEYCLOAK_TOKEN_URL:http://localhost:8088/realms/innowise-realm/protocol/openid-connect/token}
 
 
 management:
@@ -82,7 +88,11 @@ management:
     tracing:
       endpoint: ${TEMPO_ENDPOINT:http://tempo:4318/v1/traces}
 
+app:
+  cors:
+    # Comma-separated frontend origins (Angular dev server, Vite dev server)
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200,http://localhost:5173}
+
 logging:
   level:
-    org.springframework.security: DEBUG
-    org.springframework.security.oauth2: DEBUG
+    org.springframework.security: ${SECURITY_LOG_LEVEL:INFO}

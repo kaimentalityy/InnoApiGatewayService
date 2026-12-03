@@ -13,8 +13,6 @@ import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import java.time.Duration;
 import org.springframework.security.oauth2.jwt.JwtTimestampValidator;
-import org.springframework.security.oauth2.core.OAuth2TokenValidator;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.beans.factory.annotation.Value;
 import java.util.Arrays;
 import java.util.List;
@@ -26,6 +24,12 @@ public class GatewaySecurityConfig {
         @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}")
         private String issuerUri;
 
+        /** Comma-separated list of frontend origins allowed to call the gateway. */
+        @Value("${app.cors.allowed-origins:" + DEFAULT_ALLOWED_ORIGINS + "}")
+        private String allowedOrigins = DEFAULT_ALLOWED_ORIGINS;
+
+        static final String DEFAULT_ALLOWED_ORIGINS = "http://localhost:4200,http://localhost:5173";
+
         @Bean
         public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
                 return http
@@ -36,13 +40,12 @@ public class GatewaySecurityConfig {
                                                 .pathMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html",
                                                                 "/webjars/**")
                                                 .permitAll()
-                                                .pathMatchers("/user-service/**", "/order-service/**",
-                                                                "/payment-service/**")
+                                                .pathMatchers("/user-service/v3/api-docs/**",
+                                                                "/order-service/v3/api-docs/**")
                                                 .permitAll()
                                                 .pathMatchers(org.springframework.http.HttpMethod.POST,
                                                                 "/api/users/register")
                                                 .permitAll()
-                                                .pathMatchers("/admin/**", "/realms/**", "/protocol/**").permitAll()
                                                 .anyExchange().authenticated())
                                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtDecoder(jwtDecoder())))
                                 .build();
@@ -61,7 +64,10 @@ public class GatewaySecurityConfig {
         @Bean
         public CorsConfigurationSource corsConfigurationSource() {
                 CorsConfiguration configuration = new CorsConfiguration();
-                configuration.setAllowedOriginPatterns(List.of("*"));
+                configuration.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+                                .map(String::trim)
+                                .filter(origin -> !origin.isEmpty())
+                                .toList());
                 configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
                 configuration.setAllowedHeaders(List.of("*"));
                 configuration.setAllowCredentials(true);
